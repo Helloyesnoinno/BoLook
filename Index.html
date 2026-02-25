@@ -1,0 +1,189 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>BoLook | Your Inbox</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;600;800&display=swap" rel="stylesheet">
+    <style>
+        body {
+            background: radial-gradient(circle at top right, #1e293b, #0f172a);
+            color: white;
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            height: 100vh;
+            overflow: hidden;
+        }
+
+        .glass {
+            background: rgba(255, 255, 255, 0.03);
+            backdrop-filter: blur(20px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        /* Paper Plane Animation */
+        @keyframes launch {
+            0% { transform: translate(0, 0) scale(1) rotate(0deg); opacity: 1; }
+            20% { transform: translate(-20px, 10px) scale(1.1) rotate(-10deg); }
+            100% { transform: translate(600px, -400px) scale(0) rotate(20deg); opacity: 0; }
+        }
+        .launching { animation: launch 0.8s cubic-bezier(0.4, 0, 0.2, 1) forwards; }
+
+        /* Smooth List Transitions */
+        .mail-entry {
+            transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            animation: slideIn 0.5s ease forwards;
+        }
+        @keyframes slideIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        ::-webkit-scrollbar { width: 5px; }
+        ::-webkit-scrollbar-thumb { background: rgba(255,255,255,0.1); border-radius: 10px; }
+    </style>
+</head>
+<body class="flex items-center justify-center p-4">
+
+    <div id="login-screen" class="fixed inset-0 z-50 flex items-center justify-center bg-slate-950">
+        <div class="glass p-10 rounded-[40px] w-full max-w-md text-center">
+            <h1 class="text-4xl font-extrabold mb-2 bg-gradient-to-r from-sky-400 to-indigo-400 bg-clip-text text-transparent">BoLook</h1>
+            <p class="text-gray-400 mb-8">Claim your premium BoLook ID</p>
+            <div class="relative mb-6">
+                <input id="user-name" type="text" placeholder="Your Name" class="w-full bg-white/5 border border-white/10 p-4 rounded-2xl mb-4 outline-none focus:ring-2 ring-sky-500">
+                <div class="flex items-center bg-white/5 border border-white/10 p-4 rounded-2xl">
+                    <input id="custom-id" type="text" placeholder="adam" class="bg-transparent outline-none flex-1 text-sky-400 font-bold">
+                    <span class="text-gray-500 font-semibold">@BoLook.com</span>
+                </div>
+            </div>
+            <button onclick="setupAccount()" class="w-full bg-sky-500 hover:bg-sky-400 py-4 rounded-2xl font-bold shadow-lg shadow-sky-500/20 transition-all">Start Experience</button>
+        </div>
+    </div>
+
+    <div id="app" class="hidden glass w-full max-w-6xl h-[85vh] rounded-[40px] flex overflow-hidden shadow-2xl">
+        
+        <div class="w-72 border-r border-white/5 p-8 flex flex-col gap-8">
+            <div class="text-2xl font-extrabold tracking-tighter italic">BoLook.</div>
+            <button onclick="toggleCompose(true)" class="bg-gradient-to-br from-sky-400 to-indigo-600 p-4 rounded-2xl font-bold hover:scale-105 transition-transform active:scale-95">
+                New Message
+            </button>
+            <nav class="space-y-4 text-gray-400 font-medium">
+                <div class="flex items-center gap-3 text-sky-400 bg-sky-500/10 p-3 rounded-xl cursor-pointer"><span>📥</span> Inbox</div>
+                <div class="flex items-center gap-3 p-3 hover:text-white cursor-pointer transition-colors"><span>🚀</span> Sent</div>
+                <div class="flex items-center gap-3 p-3 hover:text-white cursor-pointer transition-colors"><span>✨</span> Smart Stacks</div>
+            </nav>
+        </div>
+
+        <div class="flex-1 flex flex-col">
+            <header class="p-8 flex justify-between items-center border-b border-white/5">
+                <div class="flex flex-col">
+                    <span id="display-name" class="text-xl font-bold">User</span>
+                    <span id="display-email" class="text-sm text-gray-500">user@bolook.com</span>
+                </div>
+                <input type="text" placeholder="Search mail..." class="bg-white/5 border border-white/10 rounded-full px-6 py-2 w-80 outline-none focus:ring-1 ring-sky-500">
+            </header>
+
+            <div id="inbox-container" class="flex-1 overflow-y-auto p-6 space-y-4">
+                </div>
+        </div>
+    </div>
+
+    <div id="compose-modal" class="hidden fixed inset-0 z-40 bg-slate-950/80 backdrop-blur-md flex items-center justify-center p-4">
+        <div id="compose-card" class="glass p-8 w-full max-w-lg rounded-[32px]">
+            <h2 class="text-2xl font-bold mb-6">New Message</h2>
+            <div class="space-y-4">
+                <input id="mail-to" type="text" placeholder="To (e.g. friend@gmail.com)" class="w-full bg-white/5 border border-white/10 p-4 rounded-xl outline-none">
+                <input id="mail-sub" type="text" placeholder="Subject" class="w-full bg-white/5 border border-white/10 p-4 rounded-xl outline-none">
+                <textarea id="mail-body" placeholder="Write your masterpiece..." class="w-full bg-white/5 border border-white/10 p-4 rounded-xl h-40 outline-none resize-none"></textarea>
+                <div class="flex justify-end gap-4 mt-4">
+                    <button onclick="toggleCompose(false)" class="text-gray-400 font-bold">Discard</button>
+                    <button onclick="sendMail()" class="bg-sky-500 px-8 py-3 rounded-xl font-bold hover:shadow-lg hover:shadow-sky-500/40">Send Now</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let currentUser = JSON.parse(localStorage.getItem('bolook_user')) || null;
+        let emails = JSON.parse(localStorage.getItem('bolook_mails')) || [
+            { id: 1, from: 'System', sub: 'Welcome to BoLook!', body: 'Your account is active. Start sending beautiful emails.', time: 'Just now' }
+        ];
+
+        function setupAccount() {
+            const name = document.getElementById('user-name').value;
+            const id = document.getElementById('custom-id').value;
+            if(!name || !id) return alert("Please complete your profile!");
+
+            currentUser = { name, email: `${id.toLowerCase()}@BoLook.com` };
+            localStorage.setItem('bolook_user', JSON.stringify(currentUser));
+            renderApp();
+        }
+
+        function renderApp() {
+            if(!currentUser) return;
+            document.getElementById('login-screen').classList.add('hidden');
+            document.getElementById('app').classList.remove('hidden');
+            document.getElementById('display-name').innerText = currentUser.name;
+            document.getElementById('display-email').innerText = currentUser.email;
+            renderMails();
+        }
+
+        function renderMails() {
+            const container = document.getElementById('inbox-container');
+            container.innerHTML = emails.map(m => `
+                <div class="mail-entry glass p-6 rounded-3xl flex justify-between items-center cursor-pointer hover:bg-white/5 border border-white/5">
+                    <div>
+                        <div class="font-bold text-sky-400 mb-1">${m.from}</div>
+                        <div class="font-semibold text-white">${m.sub}</div>
+                        <div class="text-sm text-gray-500 truncate w-64">${m.body}</div>
+                    </div>
+                    <div class="text-xs text-gray-600 font-bold">${m.time}</div>
+                </div>
+            `).reverse().join('');
+        }
+
+        function toggleCompose(show) {
+            document.getElementById('compose-modal').classList.toggle('hidden', !show);
+        }
+
+        function sendMail() {
+            const to = document.getElementById('mail-to').value;
+            const sub = document.getElementById('mail-sub').value;
+            const body = document.getElementById('mail-body').value;
+            const card = document.getElementById('compose-card');
+
+            if(!to || !sub) return alert("Fill in the fields!");
+
+            // Animation Trigger
+            card.classList.add('launching');
+
+            setTimeout(() => {
+                const newMail = {
+                    id: Date.now(),
+                    from: `To: ${to}`,
+                    sub: sub,
+                    body: body,
+                    time: new Date().toLocaleTimeString([], {hour: '2-digit', minute:'2-digit'})
+                };
+
+                emails.push(newMail);
+                localStorage.setItem('bolook_mails', JSON.stringify(emails));
+                
+                // Reset UI
+                toggleCompose(false);
+                card.classList.remove('launching');
+                renderMails();
+                
+                // Clear inputs
+                document.getElementById('mail-to').value = '';
+                document.getElementById('mail-sub').value = '';
+                document.getElementById('mail-body').value = '';
+            }, 800);
+        }
+
+        // Initialize on load
+        if(currentUser) renderApp();
+    </script>
+</body>
+                  </html>
+
